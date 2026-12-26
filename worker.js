@@ -37,7 +37,7 @@ export default {
     server.addEventListener("message", async (ev) => {
       const data = typeof ev.data === "string"
         ? new TextEncoder().encode(ev.data)
-        : new Uint8Array(ev.data);
+        : new Uint8Array(await new Response(ev.data).arrayBuffer());
       server.send("WROTE:"+data.length); await writer.write(data); server.send("FLUSHED");
     });
     return new Response(null, { status: 101, webSocket: client });
