@@ -33,11 +33,14 @@ export default {
         try { server.send("RERR:" + e.message); } catch (_) {}
       }
     })();
-    server.addEventListener("message", async (ev) => {
+    let chain = Promise.resolve();
+    server.addEventListener("message", (ev) => {
+      chain = chain.then(async () => {
       const data = typeof ev.data === "string"
         ? new TextEncoder().encode(ev.data)
         : new Uint8Array(await new Response(ev.data).arrayBuffer());
       await writer.write(data);
+      });
     });
     return new Response(null, { status: 101, webSocket: client });
   },
