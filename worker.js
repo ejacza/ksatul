@@ -15,7 +15,6 @@ export default {
     try {
       socket = connect({ hostname: host, port });
       await socket.opened;
-      server.send("OPENED");
       writer = socket.writable.getWriter();
     } catch (e) {
       server.send("ERR:" + e.message);
@@ -38,7 +37,7 @@ export default {
       const data = typeof ev.data === "string"
         ? new TextEncoder().encode(ev.data)
         : new Uint8Array(await new Response(ev.data).arrayBuffer());
-      server.send("WROTE:"+data.length); await writer.write(data); server.send("FLUSHED");
+      await writer.write(data);
     });
     return new Response(null, { status: 101, webSocket: client });
   },
